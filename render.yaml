@@ -16,6 +16,6 @@ services:
       - key: ENVIRONMENT
         value: production
       - key: BACKEND_CORS_ORIGINS
-        value: '["http://localhost:3000"]'
+        value: "http://localhost:3000"
       - key: BACKEND_CORS_ORIGIN_REGEX
         value: "https://.*\\.vercel\\.app"
