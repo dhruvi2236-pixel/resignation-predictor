@@ -15,9 +15,12 @@ from sklearn.model_selection import GridSearchCV, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from app.core.config import settings
+
 
 _prediction_cache: dict | None = None
 _benchmark_cache: dict | None = None
+_N_JOBS = 1 if settings.environment.lower() == "production" else -1
 
 
 class AnalyticsService:
@@ -181,7 +184,7 @@ class AnalyticsService:
                     param_grid={"C": [0.01, 0.1, 1, 10]},
                     cv=3,
                     scoring="roc_auc",
-                    n_jobs=-1,
+                    n_jobs=_N_JOBS,
                 ),
                 "3-fold GridSearchCV over C=[0.01, 0.1, 1, 10] using validation ROC-AUC",
             ),
@@ -192,7 +195,7 @@ class AnalyticsService:
                     max_depth=12,
                     min_samples_leaf=5,
                     class_weight="balanced",
-                    n_jobs=-1,
+                    n_jobs=_N_JOBS,
                     random_state=42,
                 ),
                 "80 trees, max depth 12, minimum leaf size 5",
@@ -214,7 +217,7 @@ class AnalyticsService:
                     max_depth=16,
                     min_samples_leaf=5,
                     class_weight="balanced",
-                    n_jobs=-1,
+                    n_jobs=_N_JOBS,
                     random_state=42,
                 ),
                 "80 randomized trees, max depth 16, minimum leaf size 5",
