@@ -12,20 +12,23 @@ class Settings(BaseSettings):
     backend_cors_origins: list[str] = ["http://localhost:3000"]
     backend_cors_origin_regex: str = r"https://.*\.vercel\.app"
 
-    @field_validator("backend_cors_origins", mode="before")
+    @field_validator("backend_cors_origins", mode="wrap")
     @classmethod
-    def parse_cors_origins(cls, value: object) -> list[str]:
-        if isinstance(value, list):
-            return [str(origin).strip() for origin in value if str(origin).strip()]
-        if isinstance(value, str):
-            raw = value.strip()
-            if not raw:
-                return ["http://localhost:3000"]
-            if raw.startswith("["):
-                parsed = json.loads(raw)
-                return [str(origin).strip() for origin in parsed if str(origin).strip()]
-            return [origin.strip() for origin in raw.split(",") if origin.strip()]
-        return ["http://localhost:3000"]
+    def parse_cors_origins(cls, value: object, handler) -> list[str]:
+        # Handle the case where Pydantic's JSON parsing fails
+        try:
+            return handler(value)
+        except (ValueError, json.JSONDecodeError):
+            # If JSON parsing fails, try manual parsing
+            if isinstance(value, str):
+                raw = value.strip()
+                if not raw:
+                    return ["http://localhost:3000"]
+                if raw.startswith("["):
+                    parsed = json.loads(raw)
+                    return [str(origin).strip() for origin in parsed if str(origin).strip()]
+                return [origin.strip() for origin in raw.split(",") if origin.strip()]
+            return ["http://localhost:3000"]
 
 
 settings = Settings()
